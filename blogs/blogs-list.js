@@ -1,4 +1,5 @@
 const BLOG_LIST = [
+    { title: 'Nobody taught it the calendar', date: '2026-12-13', url: 'llm-calendar-clocks.html' },
     { title: 'How does table statistics affect query performance?', date: '2026-03-02', url: 'table-analyze-ctas.html' },
     { title: 'RL for noobs', date: '2024-12-15', url: 'rl-for-noobs.html' }
 ];

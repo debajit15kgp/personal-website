@@ -1,5 +1,10 @@
 [
   {
+    "path": "blogs/llm-calendar-clocks.html",
+    "title": "Nobody taught it the calendar",
+    "date": "2026-12-13"
+  },
+  {
     "path": "blogs/table-analyze-ctas.html",
     "title": "TABLE ANALYZE after CTAS: 40–50% Faster Queries in Spark and Trino",
     "date": "2026-03-02"

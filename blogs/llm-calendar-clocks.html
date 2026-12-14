@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nobody taught it the calendar - Debajit</title>
+    <meta name="description" content="Inside Qwen3-8B, the months and the days of the week form loops in calendar order, found without labels.">
+    <script>(function(){var t=localStorage.getItem('theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);})();</script>
+    <link rel="icon" type="image/png" href="../icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="blog-common.css">
+    <style>
+        .container {
+            width: min(860px, calc(100% - 2rem));
+            margin: 0 auto;
+            padding: 3rem 0 4rem;
+        }
+
+        .article-head {
+            margin-bottom: 2rem;
+            padding: 1.6rem;
+            border-radius: 1.8rem;
+            background: var(--panel-strong);
+            border: 1px solid var(--border-soft);
+            box-shadow: var(--panel-shadow);
+        }
+
+        .eyebrow {
+            color: var(--accent-strong);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-size: 0.72rem;
+        }
+
+        h1 {
+            margin: 0.85rem 0 0;
+            font-family: var(--font-display);
+            font-size: clamp(2.8rem, 7vw, 4.8rem);
+            line-height: 0.94;
+            font-weight: 500;
+            color: var(--headline);
+        }
+
+        .dek {
+            margin: 1rem 0 0;
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            color: var(--headline);
+            font-weight: 500;
+            font-size: 2.15rem;
+            margin-top: 2.4rem;
+            line-height: 1;
+        }
+
+        p,
+        ul,
+        ol,
+        li,
+        td,
+        th {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.9;
+        }
+
+        strong {
+            color: var(--text-primary);
+        }
+
+        article {
+            padding: 1.7rem;
+            border-radius: 1.8rem;
+            background: var(--panel-strong);
+            border: 1px solid var(--border-soft);
+            box-shadow: var(--panel-shadow);
+        }
+
+        article > h2:first-of-type {
+            margin-top: 1.2rem;
+        }
+
+        figure {
+            margin: 0 0 1.5rem;
+        }
+
+        figure video {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1 / 1;
+            border-radius: 1.2rem;
+            background: #07090b;
+        }
+
+        figcaption {
+            margin-top: 0.8rem;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            font-style: italic;
+            color: var(--text-muted);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 0.45rem 0.8rem;
+            border-bottom: 1px solid var(--border-soft);
+            vertical-align: top;
+        }
+
+        th {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        td.num,
+        th.num {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body>
+    <nav class="blog-nav">
+        <div class="nav-left">
+            <button id="back-btn" onclick="window.location.href='../index.html'" aria-label="Back to home">
+                <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <button id="blog-toggle" aria-label="Toggle blog list" aria-expanded="false">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </button>
+        </div>
+        <button id="theme-toggle" aria-label="Toggle theme"></button>
+    </nav>
+    <div id="blog-sidebar-overlay" class="blog-sidebar-overlay"></div>
+    <aside id="blog-sidebar" class="blog-sidebar"></aside>
+
+    <main class="container">
+        <header class="article-head">
+            <div class="eyebrow">Interpretability · Dec 13, 2026</div>
+            <h1>Nobody taught it the calendar</h1>
+            <p class="dek">Inside Qwen3-8B, the months and the days of the week form clocks.</p>
+        </header>
+
+        <article>
+            <figure>
+                <video src="media/clocks-layers.mp4" poster="media/clocks-layers-poster.jpg" autoplay loop muted playsinline controls preload="metadata"
+                       aria-label="The month and weekday clocks inside Qwen3-8B, side by side, through all 37 layers"></video>
+                <figcaption>Each dot is one sentence that mentions a month (left) or a day (right). The video runs through all 37 layers of Qwen3-8B, from layer 0 to 36, each clock seen from one fixed 3D PCA view. At layer 0 every sentence with the same word sits on the same spot; deeper, the dots spread out with context, and the clocks stay in order. The hands sweep in calendar order, and the gold link closes each loop.</figcaption>
+            </figure>
+
+            <h2>TL;DR</h2>
+            <p>I wanted to explore how Qwen3-8B understands the calendar. Its training text is full of dates, so the question is what shape that knowledge takes inside the model. The 12 months sit in a loop in calendar order, with December right next to January, like a clock. The days of the week form a second, smaller clock. Both appear at every Qwen3 size from 0.6B to 8B, and bigger models don't make them sharper.</p>
+            <p>This reproduces in Qwen3 a result first shown by Engels et al. (2024) in GPT-2 and Mistral 7B, <a href="https://arxiv.org/abs/2405.14860">Not All Language Model Features Are Linear</a>. It sits alongside Gurnee &amp; Tegmark (2023), <a href="https://arxiv.org/abs/2310.02207">Language Models Represent Space and Time</a>, which found maps of places and timelines of dates inside models.</p>
+
+            <h2>What we did</h2>
+            <p>We asked a simple question: if a model only ever reads text, does it work out the shape of the calendar on its own?</p>
+            <ol>
+                <li><strong>Wrote 240 sentences.</strong> Each of the 12 months goes into the same 20 everyday sentences, such as "I was born in March." and "The meeting is scheduled for March."</li>
+                <li><strong>Hidden embeddings.</strong> Ran each sentence through <a href="https://huggingface.co/Qwen/Qwen3-8B-Base">Qwen3-8B-Base</a> (no chat tuning) and took the 4,096-d hidden state at the month token from all 37 layers (embedding + 36 blocks).</li>
+                <li><strong>PCA per layer.</strong> Fit PCA to the 240 hidden states at each layer separately, since we didn't know where the structure would appear, and projected to 3D. PCA never sees month labels; we colour the dots by month only afterwards. The video steps through every layer, seen from the 3D PCA view of layer 11.</li>
+                <li><strong>Scored the loop against chance.</strong> Score = share of months whose two loop neighbours are their calendar neighbours (1.0 = perfect). Baseline: the same score with labels shuffled 200 times.</li>
+            </ol>
+            <p>The model ran locally on a MacBook in bfloat16. The whole run takes a few minutes.</p>
+
+            <h2>What we found out</h2>
+            <p><strong>The months form a perfect clock.</strong> At layer 11 of 36, the 12 months sit in a loop in exact calendar order. December lands right next to January, so the year closes on itself. The loop scores 1.00, meaning every month sits between its two calendar neighbours.</p>
+            <p><strong>It isn't luck.</strong> Random month labels almost never look like a calendar:</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Labels</th><th class="num">Loop score (1.00 = perfect clock)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Real months</td><td class="num">1.00</td></tr>
+                        <tr><td>Shuffled at random, average of 200 runs</td><td class="num">0.35</td></tr>
+                        <tr><td>Shuffled at random, best of 200 runs</td><td class="num">0.67</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p><strong>The clock is there almost from the start.</strong> Viewed from the same angle, the months are already in order by layer 1 and, apart from one swapped pair at layers 3 and 4, stay in order up to the last layer, 36. The model doesn't build the clock gradually. It holds it from very early on, and it is most prominent around layers 9 to 14.</p>
+            <p><strong>The days of the week form a loop too.</strong> Same test with the 7 days (140 sentences): Sunday sits next to Monday. The week loop is present right from the input, while the month loop stands out most in the early-middle layers.</p>
+            <p><strong>Bigger models don't have a sharper clock.</strong> Same test on four Qwen3 sizes, 0.6B to 8B: every size has both clocks, but the month clock gets less prominent as the model grows. In 0.6B it appears among the top 5 PCs in 22 of 28 layers; in 8B, in 6 of 36. Searching the top 10 PCs finds it in most layers at every size, so the clock is still there, just pushed below other directions.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Model</th><th class="num">Month clock, top 5 PCs</th><th class="num">Month clock, top 10 PCs</th><th class="num">Week clock, top 5 PCs</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Qwen3-0.6B</td><td class="num">22 of 28 layers</td><td class="num">25 of 28</td><td class="num">25 of 28</td></tr>
+                        <tr><td>Qwen3-1.7B</td><td class="num">11 of 28</td><td class="num">22 of 28</td><td class="num">27 of 28</td></tr>
+                        <tr><td>Qwen3-4B</td><td class="num">11 of 36</td><td class="num">28 of 36</td><td class="num">24 of 36</td></tr>
+                        <tr><td>Qwen3-8B</td><td class="num">6 of 36</td><td class="num">20 of 36</td><td class="num">29 of 36</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p><strong>Credit and limits.</strong> The month and weekday circles were first shown by Engels et al. (2024) in GPT-2 and Mistral 7B: <a href="https://arxiv.org/abs/2405.14860">Not All Language Model Features Are Linear</a>. This post reproduces the result in Qwen3-8B and makes it visible. We tested one model family, Qwen3, at four sizes, and one set of 20 sentence patterns per concept; other families and phrasings are untested.</p>
+        </article>
+    </main>
+    <script src="../theme.js"></script>
+    <script src="blogs-list.js"></script>
+</body>
+</html>
